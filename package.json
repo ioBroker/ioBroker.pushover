@@ -46,7 +46,7 @@
     "@iobroker/testing": "^6.3.4",
     "@tsconfig/node22": "^22.0.7",
     "@types/node": "^26.6.6",
-    "blockly": "^13.4.0",
+    "blockly": "^13.5.0",
     "esbuild": "^0.28.2",
     "typescript": "~6.0.3"
   },
