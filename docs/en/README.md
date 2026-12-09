@@ -14,6 +14,8 @@
 
 ![Group or User Token](./img/pushover-userkey.png)
 
+Instead of entering them in the instance, the group or user key and the token can also come from the central credential storage of the admin (`Settings` -> `Credentials`): create a credential with a key (not login and password) for each of them and select it in "Credential for the group or user key" and "Credential for the token". Each one is optional - a key without credential is taken from the field of the instance. A user key which is used by several pushover instances has to be stored only once. When a credential is changed or deleted, the instance restarts.
+
 ## Usage
 
 Send notification by using the JavaScript adapter:

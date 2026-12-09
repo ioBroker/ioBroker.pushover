@@ -1,4 +1,4 @@
-import { Adapter, type AdapterOptions } from '@iobroker/adapter-core';
+import { Adapter, Credentials, type AdapterOptions } from '@iobroker/adapter-core';
 import axios from 'axios';
 // @ts-expect-error no types
 import PushoverNotifications from 'pushover-notifications';
@@ -111,6 +111,10 @@ export default class Pushover extends Adapter {
     private pushover?: PushoverClient;
     private lastMessageTime = 0;
     private lastMessageText = '';
+    /** Pending while the user key and the token are read from the credential storage */
+    private credentialsLoading: Promise<void> | null = null;
+    /** Credentials which are watched, with the function which stops watching them */
+    private readonly watchedCredentials = new Map<string, () => Promise<void>>();
 
     public constructor(options: Partial<AdapterOptions> = {}) {
         super({
@@ -120,15 +124,79 @@ export default class Pushover extends Adapter {
 
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
     }
 
     private onReady(): void {
+        if (this.config.credentialIdUser || this.config.credentialIdToken) {
+            this.credentialsLoading = this.readCredentials().finally(() => {
+                this.credentialsLoading = null;
+            });
+            return;
+        }
+        this.checkConfigured();
+    }
+
+    private onUnload(callback: () => void): void {
+        for (const unwatch of this.watchedCredentials.values()) {
+            unwatch().catch(() => {});
+        }
+        this.watchedCredentials.clear();
+        callback();
+    }
+
+    private checkConfigured(): void {
         if (!this.config.user || !this.config.token) {
             this.log.error('Cannot send notification while not configured');
         }
     }
 
+    /**
+     * Takes the user key and the token from the central credential storage of the admin ("Settings ->
+     * Credentials"), each only if a credential is selected for it (issue #665)
+     */
+    private async readCredentials(): Promise<void> {
+        if (this.config.credentialIdUser) {
+            this.config.user = await this.readCredentialKey(this.config.credentialIdUser, 'group or user key');
+        }
+        if (this.config.credentialIdToken) {
+            this.config.token = await this.readCredentialKey(this.config.credentialIdToken, 'token');
+        }
+        this.checkConfigured();
+    }
+
+    /** Reads the key of a credential and restarts the instance when the credential is changed or deleted */
+    private async readCredentialKey(id: string, what: string): Promise<string> {
+        try {
+            const credential = await Credentials.getCredentials<Credentials.KeyCredentials>(this, id);
+            if (!this.watchedCredentials.has(id)) {
+                const unwatch = await Credentials.subscribeCredentials(this, id, (_id, changed) => {
+                    this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
+                    this.restart();
+                });
+                this.watchedCredentials.set(id, unwatch);
+            }
+            const key = credential.values.key;
+            if (typeof key !== 'string' || !key) {
+                this.log.error(`The credential "${id}" has no key. Select a credential with a key as ${what}`);
+                return '';
+            }
+            this.log.debug(`Using the ${what} of the credential "${id}"`);
+            return key;
+        } catch (error) {
+            this.log.error(
+                `Cannot read the credential "${id}" for the ${what}: ${String(errorText(error)).replace(/\.+$/, '')}`,
+            );
+            return '';
+        }
+    }
+
     private onMessage(obj: ioBroker.Message): void {
+        if (this.credentialsLoading) {
+            // the user key and the token are still read from the credential storage
+            void this.credentialsLoading.then(() => this.onMessage(obj));
+            return;
+        }
         if (obj.command === 'help') {
             // A description of all commands for AI agents and scripts
             if (obj.callback) {

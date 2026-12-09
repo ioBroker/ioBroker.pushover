@@ -46,6 +46,10 @@ class Pushover extends adapter_core_1.Adapter {
     pushover;
     lastMessageTime = 0;
     lastMessageText = '';
+    /** Pending while the user key and the token are read from the credential storage */
+    credentialsLoading = null;
+    /** Credentials which are watched, with the function which stops watching them */
+    watchedCredentials = new Map();
     constructor(options = {}) {
         super({
             ...options,
@@ -53,13 +57,72 @@ class Pushover extends adapter_core_1.Adapter {
         });
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
     }
     onReady() {
+        if (this.config.credentialIdUser || this.config.credentialIdToken) {
+            this.credentialsLoading = this.readCredentials().finally(() => {
+                this.credentialsLoading = null;
+            });
+            return;
+        }
+        this.checkConfigured();
+    }
+    onUnload(callback) {
+        for (const unwatch of this.watchedCredentials.values()) {
+            unwatch().catch(() => { });
+        }
+        this.watchedCredentials.clear();
+        callback();
+    }
+    checkConfigured() {
         if (!this.config.user || !this.config.token) {
             this.log.error('Cannot send notification while not configured');
         }
     }
+    /**
+     * Takes the user key and the token from the central credential storage of the admin ("Settings ->
+     * Credentials"), each only if a credential is selected for it (issue #665)
+     */
+    async readCredentials() {
+        if (this.config.credentialIdUser) {
+            this.config.user = await this.readCredentialKey(this.config.credentialIdUser, 'group or user key');
+        }
+        if (this.config.credentialIdToken) {
+            this.config.token = await this.readCredentialKey(this.config.credentialIdToken, 'token');
+        }
+        this.checkConfigured();
+    }
+    /** Reads the key of a credential and restarts the instance when the credential is changed or deleted */
+    async readCredentialKey(id, what) {
+        try {
+            const credential = await adapter_core_1.Credentials.getCredentials(this, id);
+            if (!this.watchedCredentials.has(id)) {
+                const unwatch = await adapter_core_1.Credentials.subscribeCredentials(this, id, (_id, changed) => {
+                    this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
+                    this.restart();
+                });
+                this.watchedCredentials.set(id, unwatch);
+            }
+            const key = credential.values.key;
+            if (typeof key !== 'string' || !key) {
+                this.log.error(`The credential "${id}" has no key. Select a credential with a key as ${what}`);
+                return '';
+            }
+            this.log.debug(`Using the ${what} of the credential "${id}"`);
+            return key;
+        }
+        catch (error) {
+            this.log.error(`Cannot read the credential "${id}" for the ${what}: ${String(errorText(error)).replace(/\.+$/, '')}`);
+            return '';
+        }
+    }
     onMessage(obj) {
+        if (this.credentialsLoading) {
+            // the user key and the token are still read from the credential storage
+            void this.credentialsLoading.then(() => this.onMessage(obj));
+            return;
+        }
         if (obj.command === 'help') {
             // A description of all commands for AI agents and scripts
             if (obj.callback) {
