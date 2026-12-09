@@ -2,10 +2,28 @@
     "i18n": true,
     "type": "panel",
     "items": {
+        "credentialIdUser": {
+            "type": "credential",
+            "label": "Credential for the group key",
+            "help": "credential_help",
+            "xs": 12,
+            "sm": 12,
+            "md": 4
+        },
+        "credentialIdToken": {
+            "type": "credential",
+            "label": "Credential for the token",
+            "help": "credential_help",
+            "xs": 12,
+            "sm": 12,
+            "md": 4
+        },
         "user": {
+            "newLine": true,
             "type": "text",
             "label": "Group Key",
             "help": "Group Key of Delivery Group",
+            "hidden": "!!data.credentialIdUser",
             "xs": 12,
             "sm": 12,
             "md": 4
@@ -13,6 +31,7 @@
         "token": {
             "type": "text",
             "label": "Token",
+            "hidden": "!!data.credentialIdToken",
             "help": "API Token/Key of Application",
             "xs": 12,
             "sm": 12,

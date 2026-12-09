@@ -158,7 +158,7 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.6.17"
+        "admin": ">=7.9.0"
       }
     ],
     "extIcon": "https://raw.githubusercontent.com/ioBroker/ioBroker.pushover/master/admin/pushover.png",
@@ -184,6 +184,8 @@
     "token"
   ],
   "native": {
+    "credentialIdUser": "",
+    "credentialIdToken": "",
     "user": "",
     "token": "",
     "title": "ioBroker",
