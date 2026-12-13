@@ -185,7 +185,7 @@
   ],
   "native": {
     "credentialIdUser": "",
-    "credentialIdToken": "",
+    "credentialIdApp": "",
     "user": "",
     "token": "",
     "title": "ioBroker",

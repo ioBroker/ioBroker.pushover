@@ -128,7 +128,7 @@ export default class Pushover extends Adapter {
     }
 
     private onReady(): void {
-        if (this.config.credentialIdUser || this.config.credentialIdToken) {
+        if (this.config.credentialIdUser || this.config.credentialIdApp) {
             this.credentialsLoading = this.readCredentials().finally(() => {
                 this.credentialsLoading = null;
             });
@@ -159,8 +159,8 @@ export default class Pushover extends Adapter {
         if (this.config.credentialIdUser) {
             this.config.user = await this.readCredentialKey(this.config.credentialIdUser, 'group or user key');
         }
-        if (this.config.credentialIdToken) {
-            this.config.token = await this.readCredentialKey(this.config.credentialIdToken, 'token');
+        if (this.config.credentialIdApp) {
+            this.config.token = await this.readCredentialKey(this.config.credentialIdApp, 'token');
         }
         this.checkConfigured();
     }

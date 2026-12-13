@@ -83,7 +83,7 @@ function send(adapter, id) {
 describe('credential storage', () => {
     it('takes user key and token from the credentials', async () => {
         const { adapter, state } = createAdapter(
-            { credentialIdUser: 'system.credentials.user', credentialIdToken: 'system.credentials.token' },
+            { credentialIdUser: 'system.credentials.user', credentialIdApp: 'system.credentials.token' },
             { 'system.credentials.user': { key: 'userC' }, 'system.credentials.token': { key: 'tokenC' } },
         );
         adapter.emit('ready');
@@ -109,7 +109,7 @@ describe('credential storage', () => {
 
     it('keeps the field of the instance for a value without credential', async () => {
         const { adapter, state } = createAdapter(
-            { credentialIdToken: 'system.credentials.token' },
+            { credentialIdApp: 'system.credentials.token' },
             { 'system.credentials.token': { key: 'tokenC' } },
         );
         adapter.emit('ready');
@@ -140,7 +140,7 @@ describe('credential storage', () => {
 
     it('reports a credential without key (login and password)', async () => {
         const { adapter, state } = createAdapter(
-            { credentialIdToken: 'system.credentials.login' },
+            { credentialIdApp: 'system.credentials.login' },
             { 'system.credentials.login': { login: 'a', password: 'b' } },
         );
         adapter.emit('ready');
@@ -153,7 +153,7 @@ describe('credential storage', () => {
 
     it('watches a credential used for both values once, restarts on a change and stops watching on unload', async () => {
         const { adapter, state } = createAdapter(
-            { credentialIdUser: 'system.credentials.both', credentialIdToken: 'system.credentials.both' },
+            { credentialIdUser: 'system.credentials.both', credentialIdApp: 'system.credentials.both' },
             { 'system.credentials.both': { key: 'same' } },
         );
         adapter.emit('ready');

@@ -27,7 +27,7 @@ export interface PushoverAdapterConfig {
     /** ID of a credential (admin "Settings -> Credentials") whose key is used instead of `user`. Empty: `user` */
     credentialIdUser: string;
     /** ID of a credential (admin "Settings -> Credentials") whose key is used instead of `token`. Empty: `token` */
-    credentialIdToken: string;
+    credentialIdApp: string;
     user: string;
     token: string;
     title: string;

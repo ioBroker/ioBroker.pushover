@@ -60,7 +60,7 @@ class Pushover extends adapter_core_1.Adapter {
         this.on('unload', this.onUnload.bind(this));
     }
     onReady() {
-        if (this.config.credentialIdUser || this.config.credentialIdToken) {
+        if (this.config.credentialIdUser || this.config.credentialIdApp) {
             this.credentialsLoading = this.readCredentials().finally(() => {
                 this.credentialsLoading = null;
             });
@@ -88,8 +88,8 @@ class Pushover extends adapter_core_1.Adapter {
         if (this.config.credentialIdUser) {
             this.config.user = await this.readCredentialKey(this.config.credentialIdUser, 'group or user key');
         }
-        if (this.config.credentialIdToken) {
-            this.config.token = await this.readCredentialKey(this.config.credentialIdToken, 'token');
+        if (this.config.credentialIdApp) {
+            this.config.token = await this.readCredentialKey(this.config.credentialIdApp, 'token');
         }
         this.checkConfigured();
     }

@@ -8,15 +8,19 @@
             "help": "credential_help",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
-        "credentialIdToken": {
+        "credentialIdApp": {
             "type": "credential",
             "label": "Credential for the token",
             "help": "credential_help",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
         "user": {
             "newLine": true,
@@ -31,7 +35,7 @@
         "token": {
             "type": "text",
             "label": "Token",
-            "hidden": "!!data.credentialIdToken",
+            "hidden": "!!data.credentialIdApp",
             "help": "API Token/Key of Application",
             "xs": 12,
             "sm": 12,
