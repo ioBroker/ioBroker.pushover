@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Облікові дані для ключа групи або користувача",
+    "Credential for the token": "Облікові дані для токена",
+    "credential_help": "Ключ із центрального сховища облікових даних (admin \"Налаштування -> Облікові дані\"). Якщо його вибрано, поле цього екземпляра не використовується",
     "API Token/Key of Application": "Маркер API/ключ програми",
     "Check the log or your pushover app!": "Перевірте журнал або свою програму pushover!",
     "Enable first the adapter to test notification.": "Спочатку увімкніть адаптер, щоб перевірити сповіщення.",

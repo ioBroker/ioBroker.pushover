@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Credenciais para a chave de grupo ou de usuário",
+    "Credential for the token": "Credenciais para o token",
+    "credential_help": "Chave do armazenamento central de credenciais (admin \"Configurações -> Credenciais\"). Se uma for selecionada, o campo desta instância não é utilizado",
     "API Token/Key of Application": "Token da API / chave de aplicação",
     "Check the log or your pushover app!": "Verifique o log ou o seu aplicativo pushover!",
     "Enable first the adapter to test notification.": "Ative primeiro o adaptador para testar a notificação.",
