@@ -46,8 +46,10 @@ class Pushover extends adapter_core_1.Adapter {
     pushover;
     lastMessageTime = 0;
     lastMessageText = '';
-    /** Pending while the user key and the token are read from the credential storage */
+    /** Reading the user key and the token from the credential storage, started once */
     credentialsLoading = null;
+    /** The user key and the token were read from the credential storage */
+    credentialsLoaded = false;
     /** Credentials which are watched, with the function which stops watching them */
     watchedCredentials = new Map();
     constructor(options = {}) {
@@ -60,13 +62,25 @@ class Pushover extends adapter_core_1.Adapter {
         this.on('unload', this.onUnload.bind(this));
     }
     onReady() {
-        if (this.config.credentialIdUser || this.config.credentialIdApp) {
-            this.credentialsLoading = this.readCredentials().finally(() => {
-                this.credentialsLoading = null;
-            });
+        if (this.usesCredentials()) {
+            void this.loadCredentials();
             return;
         }
         this.checkConfigured();
+    }
+    /** A credential is selected for the user key or the token */
+    usesCredentials() {
+        return !!(this.config.credentialIdUser || this.config.credentialIdApp);
+    }
+    /**
+     * Reads the user key and the token from the credential storage, only once. Also called by `onMessage`,
+     * because js-controller delivers messages already before `ready`
+     */
+    loadCredentials() {
+        this.credentialsLoading ??= this.readCredentials().finally(() => {
+            this.credentialsLoaded = true;
+        });
+        return this.credentialsLoading;
     }
     onUnload(callback) {
         for (const unwatch of this.watchedCredentials.values()) {
@@ -118,9 +132,9 @@ class Pushover extends adapter_core_1.Adapter {
         }
     }
     onMessage(obj) {
-        if (this.credentialsLoading) {
-            // the user key and the token are still read from the credential storage
-            void this.credentialsLoading.then(() => this.onMessage(obj));
+        if (this.usesCredentials() && !this.credentialsLoaded) {
+            // the user key and the token are not read from the credential storage yet, also before ready
+            void this.loadCredentials().then(() => this.onMessage(obj));
             return;
         }
         if (obj.command === 'help') {
