@@ -14,7 +14,7 @@
 
 ![Group or User Token](./img/pushover-userkey.png)
 
-Statt sie in der Instanz einzutragen, können Gruppen- oder Benutzerschlüssel und Token auch aus der zentralen Zugangsdatenverwaltung des Admins kommen (`Einstellungen` -> `Zugangsdaten`): Lege für jeden Wert Zugangsdaten mit einem Schlüssel (nicht Login und Passwort) an und wähle sie unter „Zugangsdaten für den Gruppen- oder Benutzerschlüssel“ und „Zugangsdaten für das Token“ aus. Beide sind optional - ein Wert ohne Zugangsdaten wird aus dem Feld der Instanz genommen. Einen Benutzerschlüssel, den mehrere Pushover-Instanzen verwenden, musst Du so nur einmal pflegen. Werden die Zugangsdaten geändert oder gelöscht, startet die Instanz neu.
+Statt sie in der Instanz einzutragen, können Gruppen- oder Benutzerschlüssel und Token auch aus der zentralen Zugangsdatenverwaltung des Admins kommen (`Einstellungen` -> `Zugangsdaten`): Lege für jeden Wert Zugangsdaten mit einem Schlüssel (nicht Login und Passwort) an und wähle sie unter „Zugangsdaten für den Gruppen- oder Benutzerschlüssel“ und „Zugangsdaten für das Token“ aus. Beide sind optional - ein Wert ohne Zugangsdaten wird aus dem Feld der Instanz genommen. Einen Benutzerschlüssel, den mehrere Pushover-Instanzen verwenden, musst Du so nur einmal pflegen. Werden ausgewählte Zugangsdaten geändert, gelöscht oder später angelegt, startet die Instanz neu.
 
 ## Usage
 

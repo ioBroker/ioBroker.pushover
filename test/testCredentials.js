@@ -16,14 +16,19 @@ function fakeModule(name, exports) {
  * The adapter with a fake adapter core, whose credential storage holds `stored` (ID -> fields, missing ID = not
  * found), and a fake Pushover client. `clients` gets the user and token of every client which is created
  */
-function createAdapter(config, stored) {
-    const state = { clients: [], sent: [], errors: [], handlers: {}, unwatched: [], restarts: 0 };
+function createAdapter(config, stored, options = {}) {
+    const state = { clients: [], sent: [], errors: [], warnings: [], handlers: {}, unwatched: [], restarts: 0 };
 
     class FakeAdapter extends EventEmitter {
         constructor() {
             super();
             this.config = { user: 'user1', token: 'token1', ...config };
-            this.log = { debug() {}, info() {}, warn() {}, error: text => state.errors.push(text) };
+            this.log = {
+                debug() {},
+                info() {},
+                warn: text => state.warnings.push(text),
+                error: text => state.errors.push(text),
+            };
         }
         sendTo(from, command, message) {
             state.sent.push({ command, message });
@@ -43,6 +48,12 @@ function createAdapter(config, stored) {
             return { id, name: id, type: 'custom', values: stored[id] };
         },
         async subscribeCredentials(_adapter, id, handler) {
+            if (options.subscribeError) {
+                throw new Error(options.subscribeError);
+            }
+            if (options.subscribeGate) {
+                await options.subscribeGate;
+            }
             state.handlers[id] = handler;
             return async () => {
                 state.unwatched.push(id);
@@ -174,7 +185,7 @@ describe('credential storage', () => {
         );
     });
 
-    it('watches a credential used for both values once, restarts on a change and stops watching on unload', async () => {
+    it('watches a credential used for both values once, restarts on a change and a deletion and stops watching on unload', async () => {
         const { adapter, state } = createAdapter(
             { credentialIdUser: 'system.credentials.both', credentialIdApp: 'system.credentials.both' },
             { 'system.credentials.both': { key: 'same' } },
@@ -182,12 +193,60 @@ describe('credential storage', () => {
         adapter.emit('ready');
         await settle();
         assert.deepStrictEqual(Object.keys(state.handlers), ['system.credentials.both']);
-        state.handlers['system.credentials.both']('system.credentials.both', null);
+        state.handlers['system.credentials.both']('system.credentials.both', { values: { key: 'new' } });
         assert.strictEqual(state.restarts, 1);
+        state.handlers['system.credentials.both']('system.credentials.both', null);
+        assert.strictEqual(state.restarts, 2);
         let unloaded = false;
         adapter.emit('unload', () => (unloaded = true));
         assert.ok(unloaded);
         await settle();
         assert.deepStrictEqual(state.unwatched, ['system.credentials.both']);
+    });
+
+    it('watches a credential which is missing at the start and restarts when it is created', async () => {
+        const { adapter, state } = createAdapter({ credentialIdUser: 'system.credentials.later' }, {});
+        adapter.emit('ready');
+        await settle();
+        assert.deepStrictEqual(Object.keys(state.handlers), ['system.credentials.later']);
+        state.handlers['system.credentials.later']('system.credentials.later', { values: { key: 'userC' } });
+        assert.strictEqual(state.restarts, 1);
+    });
+
+    it('uses the key when watching the credential fails', async () => {
+        const { adapter, state } = createAdapter(
+            { credentialIdUser: 'system.credentials.user' },
+            { 'system.credentials.user': { key: 'userC' } },
+            { subscribeError: 'no connection' },
+        );
+        adapter.emit('ready');
+        await settle();
+        send(adapter, 1);
+        assert.deepStrictEqual(state.clients, [{ user: 'userC', token: 'token1' }]);
+        assert.deepStrictEqual(state.errors, []);
+        assert.deepStrictEqual(state.warnings, [
+            'Cannot watch the credential "system.credentials.user", the instance does not restart when it changes: no connection',
+        ]);
+    });
+
+    it('stops a subscription which ends after unload and does not send the held back message', async () => {
+        let open;
+        const subscribeGate = new Promise(resolve => (open = resolve));
+        const { adapter, state } = createAdapter(
+            { credentialIdUser: 'system.credentials.user' },
+            { 'system.credentials.user': { key: 'userC' } },
+            { subscribeGate },
+        );
+        adapter.emit('ready');
+        send(adapter, 1);
+        let unloaded = false;
+        adapter.emit('unload', () => (unloaded = true));
+        assert.ok(unloaded);
+        open();
+        await settle();
+        await settle();
+        assert.deepStrictEqual(state.unwatched, ['system.credentials.user']);
+        assert.deepStrictEqual(state.clients, []);
+        assert.deepStrictEqual(state.sent, []);
     });
 });

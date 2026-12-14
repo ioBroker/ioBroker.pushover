@@ -117,6 +117,8 @@ export default class Pushover extends Adapter {
     private credentialsLoaded = false;
     /** Credentials which are watched, with the function which stops watching them */
     private readonly watchedCredentials = new Map<string, () => Promise<void>>();
+    /** The instance is stopping - nothing is watched or sent anymore */
+    private unloading = false;
 
     public constructor(options: Partial<AdapterOptions> = {}) {
         super({
@@ -154,6 +156,7 @@ export default class Pushover extends Adapter {
     }
 
     private onUnload(callback: () => void): void {
+        this.unloading = true;
         for (const unwatch of this.watchedCredentials.values()) {
             unwatch().catch(() => {});
         }
@@ -181,17 +184,15 @@ export default class Pushover extends Adapter {
         this.checkConfigured();
     }
 
-    /** Reads the key of a credential and restarts the instance when the credential is changed or deleted */
+    /**
+     * Reads the key of a credential and restarts the instance when the credential is changed, deleted or created.
+     * The credential is watched before it is read, so a credential which is missing at the start restarts the
+     * instance when it is created.
+     */
     private async readCredentialKey(id: string, what: string): Promise<string> {
+        await this.watchCredential(id);
         try {
             const credential = await Credentials.getCredentials<Credentials.KeyCredentials>(this, id);
-            if (!this.watchedCredentials.has(id)) {
-                const unwatch = await Credentials.subscribeCredentials(this, id, (_id, changed) => {
-                    this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
-                    this.restart();
-                });
-                this.watchedCredentials.set(id, unwatch);
-            }
             const key = credential.values.key;
             if (typeof key !== 'string' || !key) {
                 this.log.error(`The credential "${id}" has no key. Select a credential with a key as ${what}`);
@@ -207,10 +208,37 @@ export default class Pushover extends Adapter {
         }
     }
 
+    /** Restarts the instance when the credential is changed, deleted or created - a credential used twice once */
+    private async watchCredential(id: string): Promise<void> {
+        if (this.watchedCredentials.has(id)) {
+            return;
+        }
+        try {
+            const unwatch = await Credentials.subscribeCredentials(this, id, (_id, changed) => {
+                this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
+                this.restart();
+            });
+            if (this.unloading) {
+                // onUnload ran while subscribing and could not stop this subscription
+                await unwatch();
+                return;
+            }
+            this.watchedCredentials.set(id, unwatch);
+        } catch (error) {
+            this.log.warn(
+                `Cannot watch the credential "${id}", the instance does not restart when it changes: ${String(errorText(error)).replace(/\.+$/, '')}`,
+            );
+        }
+    }
+
     private onMessage(obj: ioBroker.Message): void {
         if (this.usesCredentials() && !this.credentialsLoaded) {
             // the user key and the token are not read from the credential storage yet, also before ready
-            void this.loadCredentials().then(() => this.onMessage(obj));
+            void this.loadCredentials().then(() => {
+                if (!this.unloading) {
+                    this.onMessage(obj);
+                }
+            });
             return;
         }
         if (obj.command === 'help') {
