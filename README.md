@@ -33,7 +33,7 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 6.4.0 (2026-12-15)
 * (@GermanBluefox) Added the end-to-end encryption of Pushover (E2EE): with a key in the settings (or `e2eeKey` in the message) text, title and link are encrypted, so that only the Pushover apps can read them (#610)
 * (@Brainbug01) Added: the group or user key and the token can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#665)
 * (@Brainbug01) Adapter requires admin >= 7.9.0 now (the first version with the credential storage)
@@ -61,12 +61,6 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 ### 6.0.1 (2026-08-18)
 * (@GermanBluefox) Blockly migrated to TypeScript
 * (@GermanBluefox) Dropped support for Node.js lower than 22
-
-### 5.0.0 (2026-03-12)
-* (@GermanBluefox) Updated packages
-* (@GermanBluefox) Dropped support for node 18
-* (@GermanBluefox) Migrated to TypeScript
-* (@GermanBluefox) Added the lowest priority to messages
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
