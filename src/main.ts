@@ -119,6 +119,9 @@ export default class Pushover extends Adapter {
     private readonly watchedCredentials = new Map<string, () => Promise<void>>();
     /** The instance is stopping - nothing is watched or sent anymore */
     private unloading = false;
+    /** Resolved when onReady runs: js-controller loads the system secret and decrypts the configuration before */
+    private readonly ready: Promise<void>;
+    private setReady: () => void = () => {};
 
     public constructor(options: Partial<AdapterOptions> = {}) {
         super({
@@ -126,12 +129,14 @@ export default class Pushover extends Adapter {
             name: 'pushover',
         });
 
+        this.ready = new Promise(resolve => (this.setReady = resolve));
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
     private onReady(): void {
+        this.setReady();
         if (this.usesCredentials()) {
             void this.loadCredentials();
             return;
@@ -145,8 +150,8 @@ export default class Pushover extends Adapter {
     }
 
     /**
-     * Reads the user key and the token from the credential storage, only once. Also called by `onMessage`,
-     * because js-controller delivers messages already before `ready`
+     * Reads the user key and the token from the credential storage, only once. Called by `onReady` and by
+     * `onMessage` for messages which arrive while the credentials are read
      */
     private loadCredentials(): Promise<void> {
         this.credentialsLoading ??= this.readCredentials().finally(() => {
@@ -225,20 +230,30 @@ export default class Pushover extends Adapter {
             }
             this.watchedCredentials.set(id, unwatch);
         } catch (error) {
+            // a credential used for both values is not tried a second time
+            this.watchedCredentials.set(id, () => Promise.resolve());
             this.log.warn(
-                `Cannot watch the credential "${id}", the instance does not restart when it changes: ${String(errorText(error)).replace(/\.+$/, '')}`,
+                `Cannot watch the credential "${id}", a change may not restart the instance: ${String(errorText(error)).replace(/\.+$/, '')}`,
             );
         }
     }
 
     private onMessage(obj: ioBroker.Message): void {
         if (this.usesCredentials() && !this.credentialsLoaded) {
-            // the user key and the token are not read from the credential storage yet, also before ready
-            void this.loadCredentials().then(() => {
-                if (!this.unloading) {
-                    this.onMessage(obj);
-                }
-            });
+            // The user key and the token are not read from the credential storage yet. js-controller delivers
+            // messages already before ready, when the system secret may not be loaded yet - so wait for ready
+            void this.ready
+                .then(() => this.loadCredentials())
+                .then(() => {
+                    if (!this.unloading) {
+                        this.onMessage(obj);
+                        return;
+                    }
+                    this.log.warn(`The message "${obj.command}" is not processed, the instance is stopping`);
+                    if (obj.callback) {
+                        this.sendTo(obj.from, obj.command, { error: 'The instance is stopping' }, obj.callback);
+                    }
+                });
             return;
         }
         if (obj.command === 'help') {

@@ -118,14 +118,17 @@ describe('credential storage', () => {
         assert.strictEqual(state.sent.length, 1);
     });
 
-    it('holds back a message which arrives before ready, instead of sending with the hidden fields', async () => {
+    it('holds back a message which arrives before ready and reads the credentials only after ready', async () => {
         const { adapter, state } = createAdapter(
             { credentialIdUser: 'system.credentials.user', credentialIdApp: 'system.credentials.token' },
             { 'system.credentials.user': { key: 'userC' }, 'system.credentials.token': { key: 'tokenC' } },
         );
-        // js-controller subscribes the message box before it calls the ready handler
+        // js-controller subscribes the message box before it loads the system secret and calls the ready handler
         send(adapter, 1);
+        await settle();
+        await settle();
         assert.deepStrictEqual(state.clients, []);
+        assert.deepStrictEqual(state.handlers, {}, 'no credential is touched before ready');
         adapter.emit('ready');
         await settle();
         await settle();
@@ -225,11 +228,26 @@ describe('credential storage', () => {
         assert.deepStrictEqual(state.clients, [{ user: 'userC', token: 'token1' }]);
         assert.deepStrictEqual(state.errors, []);
         assert.deepStrictEqual(state.warnings, [
-            'Cannot watch the credential "system.credentials.user", the instance does not restart when it changes: no connection',
+            'Cannot watch the credential "system.credentials.user", a change may not restart the instance: no connection',
         ]);
     });
 
-    it('stops a subscription which ends after unload and does not send the held back message', async () => {
+    it('warns once when watching a credential used for both values fails', async () => {
+        const { adapter, state } = createAdapter(
+            { credentialIdUser: 'system.credentials.both', credentialIdApp: 'system.credentials.both' },
+            { 'system.credentials.both': { key: 'same' } },
+            { subscribeError: 'no connection' },
+        );
+        adapter.emit('ready');
+        await settle();
+        send(adapter, 1);
+        assert.deepStrictEqual(state.clients, [{ user: 'same', token: 'same' }]);
+        assert.deepStrictEqual(state.warnings, [
+            'Cannot watch the credential "system.credentials.both", a change may not restart the instance: no connection',
+        ]);
+    });
+
+    it('stops a subscription which ends after unload and answers the held back message with an error', async () => {
         let open;
         const subscribeGate = new Promise(resolve => (open = resolve));
         const { adapter, state } = createAdapter(
@@ -247,6 +265,7 @@ describe('credential storage', () => {
         await settle();
         assert.deepStrictEqual(state.unwatched, ['system.credentials.user']);
         assert.deepStrictEqual(state.clients, []);
-        assert.deepStrictEqual(state.sent, []);
+        assert.deepStrictEqual(state.sent, [{ command: 'send', message: { error: 'The instance is stopping' } }]);
+        assert.deepStrictEqual(state.warnings, ['The message "send" is not processed, the instance is stopping']);
     });
 });
