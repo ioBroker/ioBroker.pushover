@@ -34,4 +34,6 @@ export interface PushoverAdapterConfig {
     sound: MessageSound;
     priority: MessagePriority;
     showLog: boolean;
+    /** Key for the end-to-end encryption of the messages (64 hex characters, as in the Pushover apps). Empty: none */
+    e2eeKey: string;
 }

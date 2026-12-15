@@ -23,5 +23,8 @@
     "high-priority": "hoge prioriteit",
     "quiet": "rustig",
     "lowest": "laagste prioriteit",
-    "confirmation": "met bevestiging"
+    "confirmation": "met bevestiging",
+    "E2EE key": "Sleutel voor end-to-end-versleuteling (E2EE)",
+    "e2ee_help": "64 hexadecimale tekens, dezelfde sleutel als in de Pushover-apps van de ontvangende apparaten. Tekst, titel en link worden dan versleuteld. Leeg: geen versleuteling",
+    "e2ee_invalid": "De sleutel moet uit 64 hexadecimale tekens bestaan (0-9, a-f)"
 }

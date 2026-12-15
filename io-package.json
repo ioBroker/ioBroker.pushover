@@ -165,10 +165,12 @@
     }
   },
   "encryptedNative": [
-    "token"
+    "token",
+    "e2eeKey"
   ],
   "protectedNative": [
-    "token"
+    "token",
+    "e2eeKey"
   ],
   "native": {
     "credentialIdUser": "",
@@ -178,7 +180,8 @@
     "title": "ioBroker",
     "sound": "",
     "priority": 0,
-    "showLog": false
+    "showLog": false,
+    "e2eeKey": ""
   },
   "objects": [],
   "instanceObjects": [

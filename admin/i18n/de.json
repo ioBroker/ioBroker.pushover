@@ -23,5 +23,8 @@
     "high-priority": "hohe Priorität",
     "quiet": "ruhig",
     "lowest": "niedrigste Priorität",
-    "confirmation": "Bestätigung erforderlich"
+    "confirmation": "Bestätigung erforderlich",
+    "E2EE key": "Schlüssel für Ende-zu-Ende-Verschlüsselung (E2EE)",
+    "e2ee_help": "64 Hex-Zeichen, derselbe Schlüssel wie in den Pushover-Apps der empfangenden Geräte. Text, Titel und Link werden dann verschlüsselt. Leer: keine Verschlüsselung",
+    "e2ee_invalid": "Der Schlüssel muss aus 64 Hex-Zeichen (0-9, a-f) bestehen"
 }

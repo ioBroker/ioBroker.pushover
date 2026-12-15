@@ -23,5 +23,8 @@
     "high-priority": "priorità alta",
     "quiet": "silenzioso",
     "lowest": "priorità minima",
-    "confirmation": "con conferma"
+    "confirmation": "con conferma",
+    "E2EE key": "Chiave di crittografia end-to-end (E2EE)",
+    "e2ee_help": "64 caratteri esadecimali, la stessa chiave delle app Pushover dei dispositivi riceventi. Testo, titolo e link vengono quindi crittografati. Vuoto: nessuna crittografia",
+    "e2ee_invalid": "La chiave deve avere 64 caratteri esadecimali (0-9, a-f)"
 }

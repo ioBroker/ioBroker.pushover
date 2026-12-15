@@ -65,6 +65,29 @@ sendTo('pushover', {
 });
 ```
 
+## End-to-end encryption (E2EE)
+
+Pushover can encrypt the messages end-to-end ([pushover.net/api#e2ee](https://pushover.net/api#e2ee)): the text is
+encrypted in ioBroker, and only the Pushover apps (iOS and Android) with the same key can read it - not the servers of
+Pushover. Enter the key of your Pushover apps (64 hex characters) in "Key for end-to-end encryption (E2EE)" of the
+instance. From then on the text, the title and the link (`message`, `title`, `url`, `url_title`) of every message
+to the user or group of the instance are encrypted; the "Test" button uses the key of the form. If the key in the
+settings is invalid, no message is sent (not even unencrypted).
+
+Not encrypted are: the picture (`file`), the other fields (`sound`, `priority`, `device`, ...) and Glances. A message
+to another user (`user` in the message) is not encrypted with the key of the instance, because the apps of this user
+have another key - give its key with `e2eeKey`:
+
+```javascript
+// with its own key, e.g. for another user
+sendTo('pushover', { message: 'Secret', user: 'OTHER_USER_KEY', token: 'TOKEN', e2eeKey: '64 hex characters' });
+
+// this message unencrypted, although a key is in the settings
+sendTo('pushover', { message: 'Not secret', encrypted: 0 });
+```
+
+`encrypted: 1` means that the script encrypted the fields itself: the message is passed on unchanged.
+
 ## System notifications
 
 The adapter can receive the system notifications of ioBroker (e.g. "adapter was restarted too often"

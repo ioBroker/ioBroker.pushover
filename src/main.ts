@@ -5,6 +5,7 @@ import PushoverNotifications from 'pushover-notifications';
 import type { MessagePriority, MessageSound, PushoverAdapterConfig } from './types';
 import { formatNotification, isNotificationMessage, type NotificationMessage } from './notification';
 import { COMMANDS, HELP } from './help';
+import { encryptMessage, parseE2eeKey } from './e2ee';
 import {
     attachmentProblem,
     MAX_ATTACHMENT_BYTES,
@@ -48,8 +49,15 @@ interface PushoverMessage {
     retry?: number | string;
     expire?: number | string;
     file?: string | { name: string; data: Buffer; type?: string };
+    /** The key for the end-to-end encryption of this message (64 hex characters); not sent to Pushover */
+    e2eeKey?: string;
+    /** 1: the sender encrypted the fields himself; 0 or false: send it unencrypted */
+    encrypted?: unknown;
     [key: string]: unknown;
 }
+
+/** The end-to-end encryption of a message: the key (null = not encrypted), or why the message is not sent */
+type E2eeChoice = { key: Buffer | null; byTheSender: boolean } | { error: string };
 
 const PUSHOVER_NOTIFICATION_FIELDS = [
     'user',
@@ -173,6 +181,44 @@ export default class Pushover extends Adapter {
         if (!this.config.user || !this.config.token) {
             this.log.error('Cannot send notification while not configured');
         }
+        if (this.config.e2eeKey && !parseE2eeKey(this.config.e2eeKey)) {
+            this.log.error('The E2EE key of the settings is not 64 hex characters - no message is sent');
+        }
+    }
+
+    /**
+     * The end-to-end encryption of a message (Pushover E2EE): with its own e2eeKey, otherwise with the key of the
+     * settings if the message goes to the user or group of the settings - the apps of another user have another key.
+     * encrypted: 1 = the sender encrypted the fields himself, encrypted: 0 or false = send it unencrypted.
+     * Takes e2eeKey (and encrypted, unless it is 1) out of the message.
+     *
+     * @param message the message for the Pushover client; it is changed
+     * @param toSettingsUser the message goes to the user or group of the settings
+     */
+    private e2eeOf(message: PushoverMessage, toSettingsUser: boolean): E2eeChoice {
+        const ownKey = message.e2eeKey;
+        delete message.e2eeKey;
+        if (!isEmpty(message.encrypted)) {
+            if (['0', 'false'].includes(String(message.encrypted).trim().toLowerCase())) {
+                delete message.encrypted;
+                return { key: null, byTheSender: false };
+            }
+            return { key: null, byTheSender: true };
+        }
+        delete message.encrypted;
+        if (!isEmpty(ownKey)) {
+            const key = parseE2eeKey(ownKey);
+            return key
+                ? { key, byTheSender: false }
+                : { error: 'e2eeKey: the key of the Pushover apps, 64 hex characters' };
+        }
+        if (toSettingsUser && this.config.e2eeKey) {
+            const key = parseE2eeKey(this.config.e2eeKey);
+            return key
+                ? { key, byTheSender: false }
+                : { error: 'The E2EE key of the settings is not 64 hex characters' };
+        }
+        return { key: null, byTheSender: false };
     }
 
     /**
@@ -359,6 +405,18 @@ export default class Pushover extends Adapter {
 
             delete message.user;
             delete message.token;
+
+            const e2ee = this.e2eeOf(message, false);
+            if ('error' in e2ee) {
+                this.log.error(`Cannot send notification: ${e2ee.error}`);
+                if (obj.callback) {
+                    this.sendTo(obj.from, 'send', { error: e2ee.error, err: e2ee.error }, obj.callback);
+                }
+                return;
+            }
+            if (e2ee.key) {
+                encryptMessage(message, e2ee.key);
+            }
 
             tempPushover.send(message, (err, result, response) => {
                 this.log.debug(`Pushover response: ${JSON.stringify(response?.headers)}`);
@@ -573,6 +631,13 @@ export default class Pushover extends Adapter {
             return;
         }
 
+        const e2ee = this.e2eeOf(normalizedMessage, user === this.config.user);
+        if ('error' in e2ee) {
+            this.log.error(`Cannot send notification: ${e2ee.error}`);
+            callback?.(e2ee.error);
+            return;
+        }
+
         let pushover = this.pushover;
         if (!pushover || user !== this.config.user) {
             pushover = new PushoverClient({
@@ -588,7 +653,8 @@ export default class Pushover extends Adapter {
         pushover.token = token;
 
         // Empty values (e.g. `sound: ''` from Blockly) fall back to the instance settings, an explicit priority 0 does not
-        if (isEmpty(normalizedMessage.title)) {
+        // A title of the settings would reach the apps unencrypted, which cannot read it if the sender encrypted the rest
+        if (isEmpty(normalizedMessage.title) && !e2ee.byTheSender) {
             normalizedMessage.title = this.config.title;
         }
         if (isEmpty(normalizedMessage.sound)) {
@@ -609,8 +675,11 @@ export default class Pushover extends Adapter {
         }
 
         (this.config.showLog ? this.log.info : this.log.debug)(
-            `Sending pushover notification: ${JSON.stringify(normalizedMessage)}`,
+            `Sending pushover notification${e2ee.key ? ' (end-to-end encrypted)' : ''}: ${JSON.stringify(normalizedMessage)}`,
         );
+        if (e2ee.key) {
+            encryptMessage(normalizedMessage, e2ee.key);
+        }
 
         pushover.send(normalizedMessage, async (err, result, response) => {
             this.log.debug(`Pushover response: ${JSON.stringify(response?.headers)}`);

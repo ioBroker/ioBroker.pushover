@@ -179,8 +179,11 @@ function toPushoverMessage(input) {
 function standardAnswer(error, result) {
     if (error) {
         const text = error instanceof Error ? error.message : typeof error === 'string' ? error : JSON.stringify(error);
-        if (/not configured/i.test(text)) {
+        if (/not configured|E2EE key of the settings/i.test(text)) {
             return { error: text, reason: 'NOT_CONFIGURED' };
+        }
+        if (/^e2eeKey:/.test(text)) {
+            return { error: text, reason: 'BAD_REQUEST' };
         }
         return /ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|socket/i.test(text)
             ? { error: text, reason: 'NOT_CONNECTED' }

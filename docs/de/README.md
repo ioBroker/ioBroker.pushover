@@ -65,6 +65,30 @@ sendTo('pushover', {
 });
 ```
 
+## Ende-zu-Ende-Verschlüsselung (E2EE)
+
+Pushover kann die Nachrichten Ende-zu-Ende verschlüsseln ([pushover.net/api#e2ee](https://pushover.net/api#e2ee)): Der
+Text wird in ioBroker verschlüsselt, und nur die Pushover-Apps (iOS und Android) mit demselben Schlüssel können ihn
+lesen - nicht die Server von Pushover. Trage den Schlüssel Deiner Pushover-Apps (64 Hex-Zeichen) in der Instanz unter
+„Schlüssel für Ende-zu-Ende-Verschlüsselung (E2EE)“ ein. Ab dann werden Text, Titel und Link (`message`, `title`,
+`url`, `url_title`) jeder Nachricht an den Benutzer oder die Gruppe der Instanz verschlüsselt; der Button „Test“
+verwendet den Schlüssel aus dem Formular. Ist der Schlüssel in den Einstellungen ungültig, wird keine Nachricht
+gesendet (auch nicht unverschlüsselt).
+
+Nicht verschlüsselt werden: das Bild (`file`), die übrigen Felder (`sound`, `priority`, `device`, ...) und Glances.
+Eine Nachricht an einen anderen Benutzer (`user` in der Nachricht) wird nicht mit dem Schlüssel der Instanz
+verschlüsselt, weil dessen Apps einen anderen Schlüssel haben - gib seinen Schlüssel mit `e2eeKey` an:
+
+```javascript
+// mit eigenem Schlüssel, z. B. für einen anderen Benutzer
+sendTo('pushover', { message: 'Geheim', user: 'OTHER_USER_KEY', token: 'TOKEN', e2eeKey: '64 Hex-Zeichen' });
+
+// diese Nachricht unverschlüsselt, obwohl ein Schlüssel in den Einstellungen steht
+sendTo('pushover', { message: 'Nicht geheim', encrypted: 0 });
+```
+
+`encrypted: 1` bedeutet, dass das Skript die Felder selbst verschlüsselt hat: Die Nachricht wird unverändert weitergegeben.
+
 ## Systembenachrichtigungen
 
 Der Adapter kann die Systembenachrichtigungen von ioBroker (z. B. "Adapter wurde zu oft neu gestartet"

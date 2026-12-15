@@ -23,5 +23,8 @@
     "high-priority": "haute priorité",
     "quiet": "silencieux",
     "lowest": "priorité la plus basse",
-    "confirmation": "avec confirmation"
+    "confirmation": "avec confirmation",
+    "E2EE key": "Clé de chiffrement de bout en bout (E2EE)",
+    "e2ee_help": "64 caractères hexadécimaux, la même clé que dans les applications Pushover des appareils destinataires. Le texte, le titre et le lien sont alors chiffrés. Vide : pas de chiffrement",
+    "e2ee_invalid": "La clé doit comporter 64 caractères hexadécimaux (0-9, a-f)"
 }

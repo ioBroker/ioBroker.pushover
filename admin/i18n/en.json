@@ -23,5 +23,8 @@
     "high-priority": "high-priority",
     "quiet": "quiet",
     "lowest": "lowest",
-    "confirmation": "with confirmation"
+    "confirmation": "with confirmation",
+    "E2EE key": "Key for end-to-end encryption (E2EE)",
+    "e2ee_help": "64 hex characters, the same key as in the Pushover apps of the receiving devices. Text, title and link are encrypted then. Empty: not encrypted",
+    "e2ee_invalid": "The key must have 64 hex characters (0-9, a-f)"
 }

@@ -23,5 +23,8 @@
     "high-priority": "wysoki priorytet",
     "quiet": "cisza",
     "lowest": "najniższy priorytet",
-    "confirmation": "z potwierdzeniem"
+    "confirmation": "z potwierdzeniem",
+    "E2EE key": "Klucz szyfrowania end-to-end (E2EE)",
+    "e2ee_help": "64 znaki szesnastkowe, ten sam klucz co w aplikacjach Pushover na urządzeniach odbierających. Tekst, tytuł i link są wtedy szyfrowane. Puste: bez szyfrowania",
+    "e2ee_invalid": "Klucz musi mieć 64 znaki szesnastkowe (0-9, a-f)"
 }

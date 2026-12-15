@@ -117,6 +117,21 @@
             "lg": 4,
             "xl": 4
         },
+        "e2eeKey": {
+            "newLine": true,
+            "type": "password",
+            "visible": true,
+            "label": "E2EE key",
+            "help": "e2ee_help",
+            "validator": "!data.e2eeKey || /^[0-9a-fA-F]{64}$/.test(data.e2eeKey.replace(/\\s+/g, ''))",
+            "validatorErrorText": "e2ee_invalid",
+            "validatorNoSaveOnError": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 8,
+            "lg": 8,
+            "xl": 8
+        },
         "_test": {
             "newLine": true,
             "variant": "contained",
@@ -126,7 +141,7 @@
             "label": "Test",
             "tooltip": "Enable first the adapter to test notification.",
             "result": { "1": "Check the log or your pushover app!" },
-            "jsonData": "{\"message\": \"This is your test notification!\", \"priority\": \"${data.priority}\", \"sound\": \"${data.sound}\", \"title\": \"${data.title}\", \"user\": \"${data.credentialIdUser ? '' : data.user}\", \"token\": \"${data.credentialIdApp ? '' : data.token}\"}"
+            "jsonData": "{\"message\": \"This is your test notification!\", \"priority\": \"${data.priority}\", \"sound\": \"${data.sound}\", \"title\": \"${data.title}\", \"user\": \"${data.credentialIdUser ? '' : data.user}\", \"token\": \"${data.credentialIdApp ? '' : data.token}\", \"e2eeKey\": \"${data.e2eeKey || ''}\", \"encrypted\": \"${data.e2eeKey ? '' : '0'}\"}"
         },
         "_testGlances": {
             "variant": "contained",
