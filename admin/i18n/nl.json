@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Inloggegevens voor de groeps- of gebruikerssleutel",
+    "Credential for the token": "Inloggegevens voor het token",
+    "credential_help": "Sleutel uit het centrale beheer van inloggegevens (admin \"instellingen -> Inloggegevens\"). Als er een is geselecteerd, wordt het veld van deze instantie niet gebruikt",
     "API Token/Key of Application": "API-token / sleutel van de applicatie",
     "Check the log or your pushover app!": "Controleer het logboek of je pushover-app!",
     "Enable first the adapter to test notification.": "Schakel eerst de adapter in om de melding te testen.",

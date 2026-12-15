@@ -1,4 +1,4 @@
-import { Adapter, type AdapterOptions } from '@iobroker/adapter-core';
+import { Adapter, Credentials, type AdapterOptions } from '@iobroker/adapter-core';
 import axios from 'axios';
 // @ts-expect-error no types
 import PushoverNotifications from 'pushover-notifications';
@@ -111,6 +111,17 @@ export default class Pushover extends Adapter {
     private pushover?: PushoverClient;
     private lastMessageTime = 0;
     private lastMessageText = '';
+    /** Reading the user key and the token from the credential storage, started once */
+    private credentialsLoading: Promise<void> | null = null;
+    /** The user key and the token were read from the credential storage */
+    private credentialsLoaded = false;
+    /** Credentials which are watched, with the function which stops watching them */
+    private readonly watchedCredentials = new Map<string, () => Promise<void>>();
+    /** The instance is stopping - nothing is watched or sent anymore */
+    private unloading = false;
+    /** Resolved when onReady runs: js-controller loads the system secret and decrypts the configuration before */
+    private readonly ready: Promise<void>;
+    private setReady: () => void = () => {};
 
     public constructor(options: Partial<AdapterOptions> = {}) {
         super({
@@ -118,17 +129,133 @@ export default class Pushover extends Adapter {
             name: 'pushover',
         });
 
+        this.ready = new Promise(resolve => (this.setReady = resolve));
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
     }
 
     private onReady(): void {
+        this.setReady();
+        if (this.usesCredentials()) {
+            void this.loadCredentials();
+            return;
+        }
+        this.checkConfigured();
+    }
+
+    /** A credential is selected for the user key or the token */
+    private usesCredentials(): boolean {
+        return !!(this.config.credentialIdUser || this.config.credentialIdApp);
+    }
+
+    /**
+     * Reads the user key and the token from the credential storage, only once. Called by `onReady` and by
+     * `onMessage` for messages which arrive while the credentials are read
+     */
+    private loadCredentials(): Promise<void> {
+        this.credentialsLoading ??= this.readCredentials().finally(() => {
+            this.credentialsLoaded = true;
+        });
+        return this.credentialsLoading;
+    }
+
+    private onUnload(callback: () => void): void {
+        this.unloading = true;
+        for (const unwatch of this.watchedCredentials.values()) {
+            unwatch().catch(() => {});
+        }
+        this.watchedCredentials.clear();
+        callback();
+    }
+
+    private checkConfigured(): void {
         if (!this.config.user || !this.config.token) {
             this.log.error('Cannot send notification while not configured');
         }
     }
 
+    /**
+     * Takes the user key and the token from the central credential storage of the admin ("Settings ->
+     * Credentials"), each only if a credential is selected for it (issue #665)
+     */
+    private async readCredentials(): Promise<void> {
+        if (this.config.credentialIdUser) {
+            this.config.user = await this.readCredentialKey(this.config.credentialIdUser, 'group or user key');
+        }
+        if (this.config.credentialIdApp) {
+            this.config.token = await this.readCredentialKey(this.config.credentialIdApp, 'token');
+        }
+        this.checkConfigured();
+    }
+
+    /**
+     * Reads the key of a credential and restarts the instance when the credential is changed, deleted or created.
+     * The credential is watched before it is read, so a credential which is missing at the start restarts the
+     * instance when it is created.
+     */
+    private async readCredentialKey(id: string, what: string): Promise<string> {
+        await this.watchCredential(id);
+        try {
+            const credential = await Credentials.getCredentials<Credentials.KeyCredentials>(this, id);
+            const key = credential.values.key;
+            if (typeof key !== 'string' || !key) {
+                this.log.error(`The credential "${id}" has no key. Select a credential with a key as ${what}`);
+                return '';
+            }
+            this.log.debug(`Using the ${what} of the credential "${id}"`);
+            return key;
+        } catch (error) {
+            this.log.error(
+                `Cannot read the credential "${id}" for the ${what}: ${String(errorText(error)).replace(/\.+$/, '')}`,
+            );
+            return '';
+        }
+    }
+
+    /** Restarts the instance when the credential is changed, deleted or created - a credential used twice once */
+    private async watchCredential(id: string): Promise<void> {
+        if (this.watchedCredentials.has(id)) {
+            return;
+        }
+        try {
+            const unwatch = await Credentials.subscribeCredentials(this, id, (_id, changed) => {
+                this.log.info(`The credential "${id}" was ${changed ? 'changed' : 'deleted'} - restarting`);
+                this.restart();
+            });
+            if (this.unloading) {
+                // onUnload ran while subscribing and could not stop this subscription
+                await unwatch();
+                return;
+            }
+            this.watchedCredentials.set(id, unwatch);
+        } catch (error) {
+            // a credential used for both values is not tried a second time
+            this.watchedCredentials.set(id, () => Promise.resolve());
+            this.log.warn(
+                `Cannot watch the credential "${id}", a change may not restart the instance: ${String(errorText(error)).replace(/\.+$/, '')}`,
+            );
+        }
+    }
+
     private onMessage(obj: ioBroker.Message): void {
+        if (this.usesCredentials() && !this.credentialsLoaded) {
+            // The user key and the token are not read from the credential storage yet. js-controller delivers
+            // messages already before ready, when the system secret may not be loaded yet - so wait for ready
+            void this.ready
+                .then(() => this.loadCredentials())
+                .then(() => {
+                    if (!this.unloading) {
+                        this.onMessage(obj);
+                        return;
+                    }
+                    this.log.warn(`The message "${obj.command}" is not processed, the instance is stopping`);
+                    if (obj.callback) {
+                        this.sendTo(obj.from, obj.command, { error: 'The instance is stopping' }, obj.callback);
+                    }
+                });
+            return;
+        }
         if (obj.command === 'help') {
             // A description of all commands for AI agents and scripts
             if (obj.callback) {

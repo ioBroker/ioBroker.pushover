@@ -34,6 +34,8 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Brainbug01) Added: the group or user key and the token can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#665)
+* (@Brainbug01) Adapter requires admin >= 7.9.0 now (the first version with the credential storage)
 * (@GermanBluefox) Updated packages
 * (@GermanBluefox) Added the missing translations of the Blockly blocks and of the settings (incl. Ukrainian)
 * (@GermanBluefox) Fixed: a picture from the ioBroker files without content is answered with a clear error

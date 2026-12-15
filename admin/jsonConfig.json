@@ -2,10 +2,32 @@
     "i18n": true,
     "type": "panel",
     "items": {
+        "credentialIdUser": {
+            "type": "credential",
+            "label": "Credential for the group key",
+            "help": "credential_help",
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 4,
+            "xl": 4
+        },
+        "credentialIdApp": {
+            "type": "credential",
+            "label": "Credential for the token",
+            "help": "credential_help",
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 4,
+            "xl": 4
+        },
         "user": {
+            "newLine": true,
             "type": "text",
             "label": "Group Key",
             "help": "Group Key of Delivery Group",
+            "hidden": "!!data.credentialIdUser",
             "xs": 12,
             "sm": 12,
             "md": 4,
@@ -15,6 +37,7 @@
         "token": {
             "type": "text",
             "label": "Token",
+            "hidden": "!!data.credentialIdApp",
             "help": "API Token/Key of Application",
             "xs": 12,
             "sm": 12,
@@ -103,7 +126,7 @@
             "label": "Test",
             "tooltip": "Enable first the adapter to test notification.",
             "result": { "1": "Check the log or your pushover app!" },
-            "jsonData": "{\"message\": \"This is your test notification!\", \"priority\": \"${data.priority}\", \"sound\": \"${data.sound}\", \"title\": \"${data.title}\", \"user\": \"${data.user}\", \"token\": \"${data.token}\"}"
+            "jsonData": "{\"message\": \"This is your test notification!\", \"priority\": \"${data.priority}\", \"sound\": \"${data.sound}\", \"title\": \"${data.title}\", \"user\": \"${data.credentialIdUser ? '' : data.user}\", \"token\": \"${data.credentialIdApp ? '' : data.token}\"}"
         },
         "_testGlances": {
             "variant": "contained",
@@ -113,7 +136,7 @@
             "label": "Test glances",
             "result": { "1": "Check the log or your pushover app!" },
             "tooltip": "Enable first the adapter to test notification.",
-            "jsonData": "{\"message\": \"Glances test notification!\", \"title\": \"${data.title}\", \"user\": \"${data.user}\", \"token\": \"${data.token}\"}"
+            "jsonData": "{\"message\": \"Glances test notification!\", \"title\": \"${data.title}\", \"user\": \"${data.credentialIdUser ? '' : data.user}\", \"token\": \"${data.credentialIdApp ? '' : data.token}\"}"
         }
     }
 }

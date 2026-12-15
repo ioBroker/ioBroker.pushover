@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Zugangsdaten für den Gruppen- oder Benutzerschlüssel",
+    "Credential for the token": "Zugangsdaten für das Token",
+    "credential_help": "Schlüssel aus der zentralen Zugangsdatenverwaltung (Admin \"Einstellungen -> Zugangsdaten\"). Ist einer ausgewählt, wird das Feld dieser Instanz nicht verwendet",
     "API Token/Key of Application": "API Token / Schlüssel der Anwendung",
     "Check the log or your pushover app!": "Bitte das Log oder die Pushover-App prüfen!",
     "Enable first the adapter to test notification.": "Zuerst den Adapter aktivieren um die Benachrichtigung zu testen.",

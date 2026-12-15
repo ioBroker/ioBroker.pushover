@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Identifiants pour la clé de groupe ou d'utilisateur",
+    "Credential for the token": "Identifiants pour le jeton",
+    "credential_help": "Clé issue de la gestion centrale des identifiants (admin \"Paramètres -> Identifiants\"). Si une clé est sélectionnée, le champ de cette instance n'est pas utilisé",
     "API Token/Key of Application": "API Token / clé d'application",
     "Check the log or your pushover app!": "Consultez le journal ou votre application pushover!",
     "Enable first the adapter to test notification.": "Activez d'abord l'adaptateur pour tester la notification.",

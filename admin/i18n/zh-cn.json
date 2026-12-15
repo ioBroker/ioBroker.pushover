@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "群组或用户密钥的凭据",
+    "Credential for the token": "令牌的凭据",
+    "credential_help": "来自中央凭据存储的密钥（admin \"设置 -> 凭据\"）。如果已选择，则不使用此实例的字段",
     "API Token/Key of Application": "API Token/应用密钥",
     "Check the log or your pushover app!": "检查日志或您的 pushover 应用程序！",
     "Enable first the adapter to test notification.": "首先启用适配器以测试通知。",

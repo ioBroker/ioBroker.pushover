@@ -1,4 +1,7 @@
 {
+    "Credential for the group key": "Credential for the group or user key",
+    "Credential for the token": "Credential for the token",
+    "credential_help": "Key of the central credential storage (admin \"Settings -> Credentials\"). If one is selected, the field of this instance is not used",
     "API Token/Key of Application": "API Token/Key of Application",
     "Check the log or your pushover app!": "Check the log or your pushover app!",
     "Enable first the adapter to test notification.": "Enable first the adapter to test notification.",
