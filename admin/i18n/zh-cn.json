@@ -13,9 +13,12 @@
     "Show messages in log": "在日志中显示消息",
     "Sound": "声音",
     "Test": "测试",
+    "Test glances": "测试 glances",
     "Title": "标题",
     "Token": "令牌",
     "default": "默认",
     "high-priority": "高优先级",
-    "quiet": "安静的"
+    "quiet": "安静的",
+    "lowest": "最低优先级",
+    "confirmation": "需要确认"
 }

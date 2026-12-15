@@ -13,9 +13,12 @@
     "Show messages in log": "Mostrar mensagens no log",
     "Sound": "Som",
     "Test": "Teste",
+    "Test glances": "Testar glances",
     "Title": "Título",
     "Token": "Símbolo",
     "default": "padrão",
     "high-priority": "prioridade máxima",
-    "quiet": "quieto"
+    "quiet": "quieto",
+    "lowest": "prioridade mínima",
+    "confirmation": "com confirmação"
 }

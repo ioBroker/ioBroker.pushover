@@ -14,6 +14,7 @@ import nl from './i18n/nl.json';
 import pl from './i18n/pl.json';
 import pt from './i18n/pt.json';
 import ru from './i18n/ru.json';
+import uk from './i18n/uk.json';
 import zhCn from './i18n/zh-cn.json';
 
 const Blockly = window.Blockly;
@@ -28,6 +29,7 @@ const LANGUAGES: Record<string, Record<string, string>> = {
     pl,
     pt,
     ru,
+    uk,
     'zh-cn': zhCn,
 };
 
@@ -44,7 +46,7 @@ export function installWords(): void {
 
     // `Blockly.Words` is keyed by word and not by language, so the files must be turned inside out.
     // A language that does not have a word simply falls back to English, which is why the files are
-    // allowed to be incomplete - only the `glances_*` words were ever translated beyond en/de/ru.
+    // allowed to be incomplete.
     const words: Record<string, Record<string, string>> = {};
     for (const [lang, texts] of Object.entries(LANGUAGES)) {
         for (const [word, text] of Object.entries(texts)) {

@@ -232,6 +232,9 @@ class Pushover extends adapter_core_1.Adapter {
         }
         if ('adapter' in source) {
             const { file, mimeType } = await this.readFileAsync(source.adapter, source.path);
+            if (file === null || file === undefined) {
+                throw new Error(`File ${source.adapter}/${source.path} is empty`);
+            }
             return {
                 name: source.path.split('/').pop() || 'picture',
                 data: Buffer.isBuffer(file) ? file : Buffer.from(file),

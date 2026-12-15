@@ -13,9 +13,12 @@
     "Show messages in log": "Toon berichten in logboek",
     "Sound": "Geluid",
     "Test": "Test",
+    "Test glances": "Glances testen",
     "Title": "Titel",
     "Token": "blijk",
     "default": "standaard",
     "high-priority": "hoge prioriteit",
-    "quiet": "rustig"
+    "quiet": "rustig",
+    "lowest": "laagste prioriteit",
+    "confirmation": "met bevestiging"
 }

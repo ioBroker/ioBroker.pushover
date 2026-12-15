@@ -13,9 +13,12 @@
     "Show messages in log": "Показати повідомлення в журналі",
     "Sound": "Звук",
     "Test": "Тест",
+    "Test glances": "Тест glances",
     "Title": "Назва",
     "Token": "Токен",
     "default": "за замовчуванням",
     "high-priority": "високий пріоритет",
-    "quiet": "спокійно"
+    "quiet": "спокійно",
+    "lowest": "найнижчий пріоритет",
+    "confirmation": "з підтвердженням"
 }
