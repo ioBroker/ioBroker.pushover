@@ -16,9 +16,12 @@
     "Show messages in log": "Pokaż wiadomości w dzienniku",
     "Sound": "Dźwięk",
     "Test": "Test",
+    "Test glances": "Testuj glances",
     "Title": "Tytuł",
     "Token": "Znak",
     "default": "domyślna",
     "high-priority": "wysoki priorytet",
-    "quiet": "cisza"
+    "quiet": "cisza",
+    "lowest": "najniższy priorytet",
+    "confirmation": "z potwierdzeniem"
 }

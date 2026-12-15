@@ -16,9 +16,12 @@
     "Show messages in log": "Mostra i messaggi nel registro",
     "Sound": "Suono",
     "Test": "Test",
+    "Test glances": "Prova glances",
     "Title": "Titolo",
     "Token": "Gettone",
     "default": "predefinito",
     "high-priority": "priorità alta",
-    "quiet": "silenzioso"
+    "quiet": "silenzioso",
+    "lowest": "priorità minima",
+    "confirmation": "con conferma"
 }

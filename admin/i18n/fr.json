@@ -16,9 +16,12 @@
     "Show messages in log": "Afficher les messages dans le journal",
     "Sound": "Du son",
     "Test": "Tester",
+    "Test glances": "Tester glances",
     "Title": "Titre",
     "Token": "Jeton",
     "default": "défaut",
     "high-priority": "haute priorité",
-    "quiet": "silencieux"
+    "quiet": "silencieux",
+    "lowest": "priorité la plus basse",
+    "confirmation": "avec confirmation"
 }

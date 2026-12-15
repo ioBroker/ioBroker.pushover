@@ -30,7 +30,9 @@
             "hidden": "!!data.credentialIdUser",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
         "token": {
             "type": "text",
@@ -39,7 +41,9 @@
             "help": "API Token/Key of Application",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
         "title": {
             "newLine": true,
@@ -47,7 +51,9 @@
             "label": "Title",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
         "sound": {
             "newLine": true,
@@ -56,6 +62,8 @@
             "xs": 12,
             "sm": 12,
             "md": 4,
+            "lg": 4,
+            "xl": 4,
             "options": [
                 { "value": "", "label": "default" },
                 { "value": "pushover", "label": "pushover" },
@@ -89,6 +97,8 @@
             "xs": 12,
             "sm": 12,
             "md": 4,
+            "lg": 4,
+            "xl": 4,
             "options": [
                 { "value": "-2", "label": "lowest" },
                 { "value": "-1", "label": "quiet" },
@@ -103,7 +113,9 @@
             "help": "Only with log level info or higher",
             "xs": 12,
             "sm": 12,
-            "md": 4
+            "md": 4,
+            "lg": 4,
+            "xl": 4
         },
         "_test": {
             "newLine": true,

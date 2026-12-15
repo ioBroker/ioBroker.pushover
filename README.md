@@ -36,6 +36,9 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 ### **WORK IN PROGRESS**
 * (@Brainbug01) Added: the group or user key and the token can be selected from the central credential storage of the admin (`Settings` -> `Credentials`) (#665)
 * (@Brainbug01) Adapter requires admin >= 7.9.0 now (the first version with the credential storage)
+* (@GermanBluefox) Updated packages
+* (@GermanBluefox) Added the missing translations of the Blockly blocks and of the settings (incl. Ukrainian)
+* (@GermanBluefox) Fixed: a picture from the ioBroker files without content is answered with a clear error
 
 ### 6.3.0 (2026-11-23)
 * (@GermanBluefox) Added the full-name standard command of the shared catalog `message.send` (`{text, recipient?, title?, file?, priority?}`, one picture as `{data, contentType}`, data URL, `iobfile://` or URL; answers `{ok, sent}` or `{error, reason}`); `send` keeps its answer
@@ -63,6 +66,8 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 * (@GermanBluefox) Dropped support for node 18
 * (@GermanBluefox) Migrated to TypeScript
 * (@GermanBluefox) Added the lowest priority to messages
+
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 ## License
 

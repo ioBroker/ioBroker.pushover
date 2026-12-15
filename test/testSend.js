@@ -33,6 +33,9 @@ function createAdapter(sent, error, pushed = [], result = '{"status":1}') {
             if (adapter === 'camera.0' && file === 'snap.jpg') {
                 return { file: Buffer.from('jpeg'), mimeType: 'image/jpeg' };
             }
+            if (adapter === 'camera.0' && file === 'empty.jpg') {
+                return { file: null };
+            }
             throw new Error('Not exists');
         }
     }
@@ -198,6 +201,15 @@ describe('message.send of the shared catalog', () => {
             assert.ok(answers[0].message.error);
             assert.strictEqual(pushed.length, 0);
         }
+    });
+
+    it('answers a picture from the ioBroker files without content with a clear error', async () => {
+        const { answers, pushed } = await standardSend({ text: 'x', file: 'iobfile://camera.0/empty.jpg' });
+        assert.deepStrictEqual(answers[0].message, {
+            error: 'Cannot read the picture: File camera.0/empty.jpg is empty',
+            reason: 'BAD_REQUEST',
+        });
+        assert.strictEqual(pushed.length, 0);
     });
 
     it('answers the errors of Pushover with a reason', async () => {
