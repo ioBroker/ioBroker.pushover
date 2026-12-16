@@ -145,7 +145,8 @@
     "supportedMessages": {
       "custom": true,
       "notifications": true,
-      "help": true
+      "help": true,
+      "health": true
     },
     "docs": {
       "en": "docs/en/README.md",

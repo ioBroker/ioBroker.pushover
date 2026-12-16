@@ -13,6 +13,7 @@ export const COMMANDS: { command: string; write: boolean; standard?: string }[] 
     { command: 'message.send', write: true, standard: 'message.send' },
     { command: 'glances', write: true },
     { command: 'sendNotification', write: true },
+    { command: 'getHealth', write: false },
 ];
 
 export const HELP = `ioBroker.pushover: sends push messages through Pushover (pushover.net) to the phones and computers of the user
@@ -60,6 +61,8 @@ Commands (sendTo pushover.0):
   message (or text), title, subtext at most 100 characters each, count an integer, percent 0-100; answer
   {error: null, result: {status: 1, ...}} or {error}. Glances are not end-to-end encrypted.
 - sendNotification: for the notification-manager (sends the system notification); answer {sent, error?}.
+- getHealth {lang?}: for the system health of admin: what is wrong now, e.g. an invalid E2EE key in the settings
+  or that the last message failed; answer [{check, severity, lens, title, message}] (empty if all is well).
 - help: this text and the list of commands {help, commands: [{command, write, standard?}]}.
 Other commands are answered with {error: "Unsupported"}.
 

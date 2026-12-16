@@ -17,9 +17,9 @@ describe('help', () => {
         assert.deepStrictEqual(COMMANDS.map(c => c.command).sort(), commandsOfMain().sort());
     });
 
-    it('marks only help as read-only', () => {
+    it('marks only help and getHealth as read-only', () => {
         for (const { command, write } of COMMANDS) {
-            assert.strictEqual(write, command !== 'help', command);
+            assert.strictEqual(write, !['help', 'getHealth'].includes(command), command);
         }
     });
 

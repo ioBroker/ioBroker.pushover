@@ -10,6 +10,7 @@ const pushover_notifications_1 = __importDefault(require("pushover-notifications
 const notification_1 = require("./notification");
 const help_1 = require("./help");
 const e2ee_1 = require("./e2ee");
+const health_1 = require("./health");
 const standardMessage_1 = require("./standardMessage");
 const PUSHOVER_NOTIFICATION_FIELDS = [
     'user',
@@ -58,6 +59,8 @@ class Pushover extends adapter_core_1.Adapter {
     /** Resolved when onReady runs: js-controller loads the system secret and decrypts the configuration before */
     ready;
     setReady = () => { };
+    /** The last message to the user or group of the settings failed: for the system health of admin */
+    lastSendError = null;
     constructor(options = {}) {
         super({
             ...options,
@@ -220,6 +223,13 @@ class Pushover extends adapter_core_1.Adapter {
             // A description of all commands for AI agents and scripts
             if (obj.callback) {
                 this.sendTo(obj.from, obj.command, { help: help_1.HELP, commands: help_1.COMMANDS }, obj.callback);
+            }
+        }
+        else if (obj.command === 'getHealth') {
+            // The system health of admin asks what is wrong now: answered from memory
+            if (obj.callback) {
+                const findings = (0, health_1.healthFindings)({ e2eeKey: this.config.e2eeKey, sendError: this.lastSendError });
+                this.sendTo(obj.from, obj.command, findings, obj.callback);
             }
         }
         else if (obj.command === 'send' && obj.message) {
@@ -548,8 +558,15 @@ class Pushover extends adapter_core_1.Adapter {
         if (e2ee.key) {
             (0, e2ee_1.encryptMessage)(normalizedMessage, e2ee.key);
         }
+        // the system health of admin is told about the messages with the user key and the token of the settings
+        const ofSettings = user === this.config.user && token === this.config.token;
         pushover.send(normalizedMessage, async (err, result, response) => {
             this.log.debug(`Pushover response: ${JSON.stringify(response?.headers)}`);
+            if (ofSettings) {
+                // Pushover answers a rejected message with status 0 and the errors, not with err
+                const answer = (0, standardMessage_1.standardAnswer)(err, result);
+                this.lastSendError = typeof answer.error === 'string' ? { error: answer.error, ts: Date.now() } : null;
+            }
             if (err) {
                 try {
                     this.log.error(`Cannot send notification: ${JSON.stringify(err)}`);
