@@ -48,7 +48,7 @@
     "@types/node": "^22.20.8",
     "blockly": "^13.5.1",
     "esbuild": "^0.28.2",
-    "typescript": "~6.0.3"
+    "typescript": "~7.1.2"
   },
   "bugs": {
     "url": "https://github.com/ioBroker/ioBroker.pushover/issues"
