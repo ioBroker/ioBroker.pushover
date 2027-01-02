@@ -32,7 +32,7 @@
     "node": ">=22.19.0"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
+    "@iobroker/adapter-core": "^3.5.0",
     "axios": "^1.22.0",
     "pushover-notifications": "^1.2.3"
   },
