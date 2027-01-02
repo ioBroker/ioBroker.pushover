@@ -113,12 +113,12 @@
       "de": "Sendet Pushover-Benachrichtigungen",
       "ru": "Отправляет уведомления Pushover",
       "pt": "Envia notificações Pushover",
-      "nl": "Stuurt een Pushover",
-      "fr": "Envoyez des notifications Pushover",
+      "nl": "Verstuurt Pushover-meldingen",
+      "fr": "Envoie des notifications Pushover",
       "it": "Invia notifiche Pushover",
-      "es": "Enviar notificaciones de Pushover",
-      "pl": "Powiadomienia",
-      "zh-cn": "发布通知",
+      "es": "Envía notificaciones de Pushover",
+      "pl": "Wysyła powiadomienia Pushover",
+      "zh-cn": "发送 Pushover 通知",
       "uk": "Надсилає сповіщення Pushover"
     },
     "authors": [
