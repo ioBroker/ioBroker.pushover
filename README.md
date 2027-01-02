@@ -33,7 +33,7 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 6.5.0 (2027-01-02)
 * (@GermanBluefox) Reports to the system health of admin 8.4: an E2EE key in the settings that is not valid and a message that could not be sent
 
 ### 6.4.0 (2026-12-15)
@@ -60,10 +60,6 @@ commands with `write` (whether the command has an effect, e.g. sends a message).
 * (@GermanBluefox) Invalid notifications are rejected instead of crashing the message handler
 * (@GermanBluefox) Fixed: empty `title`/`sound`/`priority` (e.g. from Blockly) fall back to the instance settings again, an explicit priority 0 is kept
 * (@GermanBluefox) Added documentation and tests for the system notifications
-
-### 6.0.1 (2026-08-18)
-* (@GermanBluefox) Blockly migrated to TypeScript
-* (@GermanBluefox) Dropped support for Node.js lower than 22
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
