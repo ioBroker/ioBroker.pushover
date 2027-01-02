@@ -6,15 +6,15 @@
 
 1. Create a new account on [pushover.net](https://pushover.net/)
 2. Create a new application
-3. Configure the application token and user token in your pushover instance
+3. Configure the application token and user key or group key in Pushover
 
 ![Pushover configuration](./img/pushover-applications.png)
 
 ![API Token](./img/pushover-appkey.png)
 
-![Group or User Token](./img/pushover-userkey.png)
+![Group or user key](./img/pushover-userkey.png)
 
-Instead of entering them in the instance, the group or user key and the token can also come from the central credential storage of the admin (`Settings` -> `Credentials`): create a credential with a key (not login and password) for each of them and select it in "Credential for the group or user key" and "Credential for the token". Each one is optional - a key without credential is taken from the field of the instance. A user key which is used by several pushover instances has to be stored only once. When a selected credential is changed, deleted or created later, the instance restarts.
+Instead of entering them in the instance, the group or user key and the token can also come from the central credential storage of the admin (`Settings` -> `Credentials`): create a credential with a key (not login and password) for each of them and select it in "Credential for the group or user key" and "Credential for the token". Each one is optional - a key without credential is taken from the field of the instance. A user key which is used by several Pushover instances has to be stored only once. When a selected credential is changed, deleted or created later, the instance restarts.
 
 ## Usage
 
@@ -91,7 +91,7 @@ sendTo('pushover', { message: 'Not secret', encrypted: 0 });
 ## System notifications
 
 The adapter can receive the system notifications of ioBroker (e.g. "adapter was restarted too often"
-or "disk is running full") via the notification-manager. Select the pushover instance in the configuration
+or "disk is running full") via the notification-manager. Select the Pushover instance in the configuration
 of the notification-manager adapter. The message contains the name and description of the category,
 the host and the newest message of each affected instance.
 

@@ -6,13 +6,13 @@
 
 1. Erstelle ein Konto auf [pushover.net](https://pushover.net/)
 2. Erstelle eine neue Applikation
-3. Konfiguriere das Applikation-Token und Benutzer-Token in Deiner Pushover-Instanz
+3. Konfiguriere das Applikations-Token und den Benutzer- oder Gruppenschlüssel in Deiner Pushover-Instanz
 
 ![Pushover configuration](./img/pushover-applications.png)
 
 ![API Token](./img/pushover-appkey.png)
 
-![Group or User Token](./img/pushover-userkey.png)
+![Gruppen- oder Benutzerschlüssel](./img/pushover-userkey.png)
 
 Statt sie in der Instanz einzutragen, können Gruppen- oder Benutzerschlüssel und Token auch aus der zentralen Zugangsdatenverwaltung des Admins kommen (`Einstellungen` -> `Zugangsdaten`): Lege für jeden Wert Zugangsdaten mit einem Schlüssel (nicht Login und Passwort) an und wähle sie unter „Zugangsdaten für den Gruppen- oder Benutzerschlüssel“ und „Zugangsdaten für das Token“ aus. Beide sind optional - ein Wert ohne Zugangsdaten wird aus dem Feld der Instanz genommen. Einen Benutzerschlüssel, den mehrere Pushover-Instanzen verwenden, musst Du so nur einmal pflegen. Werden ausgewählte Zugangsdaten geändert, gelöscht oder später angelegt, startet die Instanz neu.
 
@@ -71,7 +71,7 @@ Pushover kann die Nachrichten Ende-zu-Ende verschlüsseln ([pushover.net/api#e2e
 Text wird in ioBroker verschlüsselt, und nur die Pushover-Apps (iOS und Android) mit demselben Schlüssel können ihn
 lesen - nicht die Server von Pushover. Trage den Schlüssel Deiner Pushover-Apps (64 Hex-Zeichen) in der Instanz unter
 „Schlüssel für Ende-zu-Ende-Verschlüsselung (E2EE)“ ein. Ab dann werden Text, Titel und Link (`message`, `title`,
-`url`, `url_title`) jeder Nachricht an den Benutzer oder die Gruppe der Instanz verschlüsselt; der Button „Test“
+`url`, `url_title`) jeder Nachricht an den Benutzer oder die Gruppe der Instanz verschlüsselt; der Button „Testen“
 verwendet den Schlüssel aus dem Formular. Ist der Schlüssel in den Einstellungen ungültig, wird keine Nachricht
 gesendet (auch nicht unverschlüsselt).
 
